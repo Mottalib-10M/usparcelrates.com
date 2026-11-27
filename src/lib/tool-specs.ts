@@ -76,7 +76,8 @@ function zoneOf(v: V, svc: 'pm' | 'ga_light' | 'other' = 'other'): { z: ZoneResu
   return { z, zone: z.zone };
 }
 const svcKey = (service: Service, oz: number): 'pm' | 'ga_light' | 'other' => (service === 'pm' || service === 'pme' ? 'pm' : service === 'ga' && oz < OZ ? 'ga_light' : 'other');
-const noZone = (label: string, why: string): ToolOut => ({ label, value: '–', sub: why, rows: [] });
+// Editor 2026-11-27: never a lone dash; no figure, so the sentence says why and what to do (ResultCard shows it large).
+const noZone = (label: string, why: string): ToolOut => ({ label, value: '', sub: why || 'Fill in the fields above to see the price.', rows: [] });
 /** Testers 2026-11-14: "zone 8" was never explained where it shows, and zone 9 nowhere. */
 export const zoneHint = (z: number) => (z === 9 ? 'zone 9: some Pacific territories such as Guam' : z === 1 ? 'zone 1: the nearest band' : z === 8 ? 'zone 8: across the country' : `zone ${z} of 8 (1 = nearby, 8 = across the country)`);
 const ZONE_WORD = (z: Zone, r: ZoneResult) => `${zoneHint(z)}${r.sameNdc ? ' (same network center)' : ''}`;
@@ -231,12 +232,14 @@ const SPECS: Record<string, (arg?: Arg) => ToolSpec> = {
   stamps: (arg = {}) => spec([
     { kind: 'select', id: 'what', label: 'What you mail', short: 'item', def: 'letter', options: [{ value: 'letter', label: 'Letter (card or envelope up to 3.5 oz)' }, { value: 'flat', label: 'Large envelope (flat, up to 13 oz)' }, { value: 'postcard', label: 'Postcard' }] },
     { id: 'w', label: 'Weight in ounces', short: 'weight', def: 1, unit: 'oz', max: 13, decimals: 1, help: 'A sheet of paper weighs about 0.2 oz; weigh it if unsure' },
-    { kind: 'choice', id: 'nm', label: 'Square, rigid or lumpy?', short: 'nonmachinable', def: 'no', options: [{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }], adv: true, help: 'Square cards, rigid or lumpy letters pay the nonmachinable surcharge' },
+    { kind: 'choice', id: 'nm', label: 'Square, rigid or lumpy?', short: 'square, rigid or lumpy', def: 'no', options: [{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }], adv: true, help: 'Square cards, rigid or lumpy letters pay the nonmachinable surcharge' },
   ], arg, (v) => {
-    const what = s(v, 'what'), w = Math.max(n(v, 'w'), 0.1);
+    const asked = s(v, 'what'), w = Math.max(n(v, 'w'), 0.1);
+    // Editor 2026-11-27: a letter over 3.5 oz showed an empty dash; it is charged the large envelope price, so show it.
+    const over = asked === 'letter' && letter('current', w) === null, what = over ? 'flat' : asked;
     let base: number | null = what === 'postcard' ? postcard('current') : what === 'flat' ? largeEnvelope('current', w) : letter('current', w);
     let label: string = what === 'postcard' ? 'Postcard stamp' : what === 'flat' ? 'Large envelope postage' : 'Letter postage';
-    if (base === null) return noZone(label, what === 'letter' ? 'Over 3.5 oz a letter pays the large envelope price: pick “Large envelope”.' : 'Over 13 oz it is a package: use Ground Advantage.');
+    if (base === null) return noZone(label, 'Over 13 oz it is a package: use Ground Advantage.');
     const extra = s(v, 'nm') === 'yes' && what === 'letter' ? nonmachinable('current') : 0;
     const total = Math.round((base + extra) * 100) / 100;
     const st = stampsNeeded(total);
@@ -244,12 +247,12 @@ const SPECS: Record<string, (arg?: Arg) => ToolSpec> = {
     const card = what === 'postcard', paid = card ? total : Math.round(st.count * st.stamp * 100) / 100;
     if (!card) label = `${st.count} Forever stamp${st.count > 1 ? 's' : ''} to put on it`;
     return {
-      label, value: usd(paid), example: `Example: a ${formatNumber(w, Number.isInteger(w) ? 0 : 1)} oz ${what === 'flat' ? 'large envelope' : what}`,
-      sub: card ? `A postcard stamp. A Forever stamp (${usd(st.stamp)}) also pays it, with ${usd(st.overpay)} more than needed: stamps give no change.`
+      label, value: usd(paid), example: `Example: a ${formatNumber(w, Number.isInteger(w) ? 0 : 1)} oz ${asked === 'flat' ? 'large envelope' : asked}`,
+      sub: (over ? `A ${formatNumber(w, Number.isInteger(w) ? 0 : 1)} oz letter is too heavy for letter postage: it is mailed as a large envelope (flat), ${usd(total)}. ` : '') + (card ? `A postcard stamp. A Forever stamp (${usd(st.stamp)}) also pays it, with ${usd(st.overpay)} more than needed: stamps give no change.`
         : st.overpay > 0 ? `${st.count} stamps at ${usd(st.stamp)}, worth ${usd(paid)}: stamps give no change. The postage itself is ${usd(total)}, so ${usd(st.overpay)} more than the postage.`
-        : `${st.count} stamp${st.count > 1 ? 's' : ''} at ${usd(st.stamp)}: exactly the postage.`,
+        : `${st.count} stamp${st.count > 1 ? 's' : ''} at ${usd(st.stamp)}: exactly the postage.`),
       rows: [
-        ...(card ? [] : [['Postage of this envelope', usd(total)] as [string, string]]),
+        ...(card ? [] : [[over ? 'Large envelope (flat) postage' : 'Postage of this envelope', usd(total)] as [string, string]]),
         ['One Forever stamp (1 oz letter)', usd(letter('current', 1)!)],
         ['Each extra ounce of a letter', usd(additionalOunce('current'))],
         ...(extra ? [['Nonmachinable surcharge included', usd(extra)] as [string, string]] : []),
@@ -442,14 +445,15 @@ const SPECS: Record<string, (arg?: Arg) => ToolSpec> = {
     { id: 'w', label: 'Weight in ounces', short: 'weight', def: 2, unit: 'oz', max: 13, decimals: 1, help: 'Round up: 1.2 oz pays the 2 oz price' },
     { kind: 'choice', id: 'pay', label: 'Paid with', short: 'paid with', def: 'stamp', options: [{ value: 'stamp', label: 'Stamps' }, { value: 'meter', label: 'Postage meter' }], adv: true, help: 'A meter is an office franking machine; its prices exist for letters only' },
   ], arg, (v) => {
-    const what = s(v, 'what'), w = Math.max(n(v, 'w'), 0.1), meter = s(v, 'pay') === 'meter' && what === 'letter';
+    const asked = s(v, 'what'), w = Math.max(n(v, 'w'), 0.1);
+    const over = asked === 'letter' && letter('current', w) === null, what = over ? 'flat' : asked, meter = s(v, 'pay') === 'meter' && what === 'letter';
     const p = what === 'postcard' ? postcard('current') : what === 'flat' ? largeEnvelope('current', w) : letter('current', w, meter);
     const label = `First-Class Mail ${what === 'flat' ? 'large envelope' : what}${meter ? ', meter' : ''}`;
-    if (p === null) return noZone(label, what === 'letter' ? 'Over 3.5 oz a letter is priced as a large envelope.' : 'Over 13 oz it is a package: Ground Advantage.');
+    if (p === null) return noZone(label, 'Over 13 oz it is a package: Ground Advantage.');
     const steps = what === 'flat' ? [1, 2, 3, 4, 5, 6, 8, 10, 13] : [1, 2, 3, 3.5];
     return {
       label, value: usd(p), example: `Example: a ${formatNumber(w, Number.isInteger(w) ? 0 : 1)} oz ${what === 'flat' ? 'large envelope' : what}`,
-      sub: what === 'postcard' ? 'Postcard price, any weight within the card size' : `charged at the ${Math.ceil(w - 1e-9) > 3 && what === 'letter' ? '3.5' : formatNumber(Math.ceil(w - 1e-9), 0)} oz step`,
+      sub: (over ? `A ${formatNumber(w, Number.isInteger(w) ? 0 : 1)} oz letter is too heavy for letter postage: it is mailed as a large envelope (flat), shown here, ` : '') + (what === 'postcard' ? 'Postcard price, any weight within the card size' : `charged at the ${Math.ceil(w - 1e-9) > 3 && what === 'letter' ? '3.5' : formatNumber(Math.ceil(w - 1e-9), 0)} oz step`),
       rows: [
         stampRow(p),
         ...(what === 'letter' ? [['Same letter with a postage meter (an office franking machine)', usd(letter('current', w, true) ?? 0)] as [string, string]] : []),
@@ -485,11 +489,12 @@ const SPECS: Record<string, (arg?: Arg) => ToolSpec> = {
     const what = s(v, 'what'), oz = weightOz(v);
     if (oz <= 0) return noZone('Postage today', 'Enter the weight.');
     if (what !== 'package') {
-      const p = what === 'flat' ? largeEnvelope('current', oz) : letter('current', oz);
-      const label = what === 'flat' ? 'Large envelope postage' : 'Letter postage';
-      if (p === null) return noZone(label, what === 'letter' ? 'Over 3.5 oz: choose “Large envelope”.' : 'Over 13 oz: choose “Package or box”.');
+      const over = what === 'letter' && letter('current', oz) === null;
+      const p = what === 'flat' || over ? largeEnvelope('current', oz) : letter('current', oz);
+      const label = what === 'flat' || over ? 'Large envelope postage' : 'Letter postage';
+      if (p === null) return noZone(label, `A ${wLabel(oz)} envelope is over 13 oz, so it is mailed as a package: choose “Package or box” for its price.`);
       const st = stampsNeeded(p);
-      return { label, value: usd(p), example: `Example: a ${wLabel(oz)} ${what === 'flat' ? 'large envelope' : 'letter'}`, sub: `${st.count} Forever stamp${st.count > 1 ? 's' : ''}, any distance in the United States`, rows: [['Forever stamp', usd(st.stamp)], [`Price ${JAN}`, `${usd(p)} (no change filed)`]] };
+      return { label, value: usd(p), example: `Example: a ${wLabel(oz)} ${what === 'flat' ? 'large envelope' : 'letter'}`, sub: `${over ? `A ${wLabel(oz)} letter is too heavy for letter postage: it is mailed as a large envelope (flat). ` : ''}${st.count} Forever stamp${st.count > 1 ? 's' : ''}, any distance in the United States`, rows: [['Forever stamp', usd(st.stamp)], [`Price ${JAN}`, `${usd(p)} (no change filed)`]] };
     }
     const zg = zoneOf(v, svcKey('ga', oz)), zp = zoneOf(v, 'pm');
     if (!zg.zone || !zp.zone) return noZone('Package postage today', zg.why ?? zp.why ?? '');

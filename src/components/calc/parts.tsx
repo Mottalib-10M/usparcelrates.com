@@ -7,12 +7,13 @@ export function ResultCard({ label, value, sub, mention, side, answer, children 
     <div data-resultat aria-live="polite" className="rounded-lg border border-accent-200 bg-accent-50 p-4 sm:p-5">
       {mention}
       <p className="text-sm font-medium text-navy-700">{label}</p>
-      <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      {/* Editor 2026-11-27: no lone dash; without a figure, the sentence takes its place (see sub below). */}
+      {value && <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="tabular-nums font-serif text-[2.4rem] font-bold leading-tight text-navy-900">{value}</span>
         {side && <span data-cote className="text-base text-navy-700"><span className="tabular-nums font-semibold text-navy-900">{side[1]}</span> {side[0]}</span>}
-      </p>
+      </p>}
       {answer && <p data-reponse className="mt-1 text-[0.95rem] font-medium text-navy-900">{answer}</p>}
-      {sub && <p className="mt-1 text-sm text-navy-700">{sub}</p>}
+      {sub && <p className={value ? 'mt-1 text-sm text-navy-700' : 'mt-2 text-lg font-semibold leading-snug text-navy-900'}>{sub}</p>}
       {children}
     </div>
   );

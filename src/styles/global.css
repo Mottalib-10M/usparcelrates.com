@@ -139,6 +139,9 @@ header nav[aria-label] a[class*="border"]:not(#mobile-menu *):not(.nav-dropdown-
 header nav[aria-label] img { background:#fff; border-radius:8px; padding:2px; }
 header nav[aria-label] .nav-dropdown-panel, header nav[aria-label] #mobile-menu { background:#fff !important; }
 header nav[aria-label] :is(.nav-dropdown-panel, #mobile-menu) :is(a,span,button,p,li,summary) { color:#0F172A !important; }
+/* Editor 2026-11-27: open, hovered or focused menu buttons turned white on white (hover:bg-navy-50); keep them on the blue bar. */
+header nav[aria-label] :is(button,a):not(#mobile-menu *):not(.nav-dropdown-panel *):is(:hover,:focus-visible,[aria-expanded="true"]) { background:rgba(255,255,255,.16) !important; color:#fff !important; }
+header nav[aria-label] :is(button,a):not(#mobile-menu *):not(.nav-dropdown-panel *):focus-visible { outline:2px solid #fff; outline-offset:2px; }
 /* Bandeau héros pleine largeur : H1 et chapeau en blanc */
 main :is(header,div:not(.mx-auto):not(.prose)):has(> h1) { background:#0A3161 !important; border-image:linear-gradient(#0A3161 0 0) fill 0 / 0 / 4rem 100vmax 0; margin-bottom:0 !important; padding-top:.25rem !important; padding-bottom:.25rem !important; border-style:solid !important; border-width:0 !important; }
 main :is(header,div:not(.mx-auto):not(.prose)):has(> h1) :is(h1,p,li,span,small,strong,em,time,label,a,dt,dd,b,i) { color:#fff !important; }

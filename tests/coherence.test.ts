@@ -59,3 +59,14 @@ describe('flat rate and stamps tools', () => {
     expect(o.sub).toContain('$1.11');
   });
 });
+
+describe('no lone dash in a result (editor 2026-11-27)', () => {
+  const run = (k: string, v: Record<string, string | number>) => { const t = getTool(k); return t.run({ ...Object.fromEntries(t.inputs.map((i) => [i.id, i.def])), ...v } as never); };
+  it('a 4 oz letter shows the large envelope price from the price file', () => {
+    for (const k of ['stamps', 'fcm']) { const o = run(k, { what: 'letter', w: 4 }); expect(o.sub).toContain('too heavy for letter postage'); expect(`${o.value} ${o.sub}`).toContain('$2.56'); }
+    expect(run('postage', { what: 'letter', lb: 0, oz: 4 }).value).toBe('$2.56');
+  });
+  it('an impossible case says why in a sentence, never "–"', () => {
+    for (const k of TOOL_KINDS) { const o = run(k, { lb: 0, oz: 0, w: 0, from: '', to: '' }); expect(o.value).not.toBe('–'); if (!o.value) expect(o.sub?.length).toBeGreaterThan(10); }
+  });
+});

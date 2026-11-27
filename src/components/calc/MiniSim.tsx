@@ -45,8 +45,8 @@ export default function MiniSim({ kind, href, arg }: Props) {
         <div aria-live="polite" className="rounded-lg bg-navy-50 p-4">
           <MentionExemple lang="en" touched={touched} texte={out.example} aide={out.exampleAide} />
           <p className="text-sm font-medium text-navy-600">{out.label}</p>
-          <p className="tabular-nums mt-1 text-3xl font-bold text-navy-900">{out.value}</p>
-          {out.sub && <p className="mt-1 text-sm text-navy-700">{out.sub}</p>}
+          {out.value && <p className="tabular-nums mt-1 text-3xl font-bold text-navy-900">{out.value}</p>}
+          {out.sub && <p className={out.value ? 'mt-1 text-sm text-navy-700' : 'mt-2 text-lg font-semibold leading-snug text-navy-900'}>{out.sub}</p>}
           <table className="mt-3 w-full text-sm"><tbody className="divide-y divide-navy-200">
             {out.rows.slice(0, 4).map(([l, x]) => <tr key={l}><td className="py-1.5 pr-3 text-navy-600 [overflow-wrap:break-word]">{l}</td><td className="tabular-nums py-1.5 text-right text-navy-900 [overflow-wrap:break-word]">{x}</td></tr>)}
           </tbody></table>
