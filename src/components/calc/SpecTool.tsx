@@ -83,7 +83,7 @@ export default function SpecTool({ kind, arg, methodHref, idPrefix = 't' }: Prop
   return (
     <div className="rounded-xl border border-navy-200 bg-white p-4 sm:p-5">
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-        <form className="grid content-start grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
+        <form className="lg:sticky lg:top-20 lg:self-start grid content-start grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
           {spec.profiles && spec.profiles.length > 0 && (
             <div data-profils className="sm:col-span-2">
               <p className="mb-1 text-sm font-medium text-navy-700">Start from your case</p>

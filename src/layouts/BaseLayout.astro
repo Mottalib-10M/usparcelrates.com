@@ -194,11 +194,12 @@ const crumbAside = Astro.slots.has('crumb-aside') ? (await Astro.slots.render('c
       document.querySelectorAll('.mobile-section-toggle').forEach((btn) => { btn.addEventListener('click', () => { const c = btn.nextElementSibling; const open = c?.classList.toggle('hidden') === false; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); btn.querySelector('.mobile-chevron')?.classList.toggle('rotate-180'); }); });
       // aria-expanded follows the panel (editor 2026-11-27: the open state is styled on it, and screen readers read it).
       const closeAll = () => document.querySelectorAll('.nav-dropdown').forEach((d) => { d.querySelector('.nav-dropdown-panel')?.classList.add('hidden'); d.querySelector('.nav-dropdown-trigger')?.setAttribute('aria-expanded', 'false'); });
-      document.querySelectorAll('.nav-dropdown').forEach((dd) => { const trigger = dd.querySelector('.nav-dropdown-trigger'); const panel = dd.querySelector('.nav-dropdown-panel'); let to: ReturnType<typeof setTimeout>;
+      document.querySelectorAll('.nav-dropdown').forEach((dd) => { const trigger = dd.querySelector('.nav-dropdown-trigger'); const panel = dd.querySelector('.nav-dropdown-panel'); let to: ReturnType<typeof setTimeout>; let hov = false;
         const open = () => { panel?.classList.remove('hidden'); trigger?.setAttribute('aria-expanded', 'true'); };
-        dd.addEventListener('mouseenter', () => { clearTimeout(to); closeAll(); open(); });
+        // A click right after the hover opened the panel keeps it open (it used to toggle it shut, so "the click did nothing").
+        dd.addEventListener('mouseenter', () => { clearTimeout(to); closeAll(); open(); hov = true; });
         dd.addEventListener('mouseleave', () => { to = setTimeout(() => { panel?.classList.add('hidden'); trigger?.setAttribute('aria-expanded', 'false'); }, 150); });
-        trigger?.addEventListener('click', () => { const h = panel?.classList.contains('hidden'); closeAll(); if (h) open(); }); });
+        trigger?.addEventListener('click', () => { const h = panel?.classList.contains('hidden') || hov; hov = false; closeAll(); if (h) open(); }); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
       if (window.matchMedia('(min-width: 768px)').matches) document.getElementById('footer-site')?.setAttribute('open', '');
       document.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('.nav-dropdown')) closeAll(); });
