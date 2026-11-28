@@ -143,7 +143,7 @@ header nav[aria-label] :is(.nav-dropdown-panel, #mobile-menu) :is(a,span,button,
 header nav[aria-label] :is(button,a):not(#mobile-menu *):not(.nav-dropdown-panel *):is(:hover,:focus-visible,[aria-expanded="true"]) { background:rgba(255,255,255,.16) !important; color:#fff !important; }
 header nav[aria-label] :is(button,a):not(#mobile-menu *):not(.nav-dropdown-panel *):focus-visible { outline:2px solid #fff; outline-offset:2px; }
 /* Bandeau héros pleine largeur : H1 et chapeau en blanc */
-main :is(header,div:not(.mx-auto):not(.prose)):has(> h1) { background:#0A3161 !important; border-image:linear-gradient(#0A3161 0 0) fill 0 / 0 / 4rem 100vmax 0; margin-bottom:0 !important; padding-top:.25rem !important; padding-bottom:.25rem !important; border-style:solid !important; border-width:0 !important; }
+main :is(header,div:not(.mx-auto):not(.prose)):has(> h1) { background:#0A3161 !important; border-image:linear-gradient(#0A3161 0 0) fill 0 / 0 / 30rem 100vmax 0; margin-bottom:0 !important; padding-top:.25rem !important; padding-bottom:.25rem !important; border-style:solid !important; border-width:0 !important; }
 main :is(header,div:not(.mx-auto):not(.prose)):has(> h1) :is(h1,p,li,span,small,strong,em,time,label,a,dt,dd,b,i) { color:#fff !important; }
 main :is(header,div:not(.mx-auto):not(.prose)):has(> h1) a { text-decoration:underline; text-decoration-color:#B31942; text-decoration-thickness:2px; }
 main :is(header,div:not(.mx-auto):not(.prose)):has(> h1) [class*="bg-"] { background:transparent !important; border-color:rgba(255,255,255,.6) !important; }
@@ -151,7 +151,7 @@ main :is(header,div:not(.mx-auto):not(.prose)):has(> h1) ~ :not([data-outil]):no
 main :is(header,div:not(.mx-auto):not(.prose)):has(> h1) ~ :not([data-outil]):not([data-outil] ~ *):not(:has([data-outil])):has(~ :is([data-outil], astro-island:has([data-outil]))) :is(p,h2,h3,span,strong,a,li,small,label,summary,dt,dd,b,em) { color:#fff !important; }
 main :is(header,div:not(.mx-auto):not(.prose)):has(> h1) ~ :not([data-outil]):not([data-outil] ~ *):not(:has([data-outil])):has(~ :is([data-outil], astro-island:has([data-outil]))) :is(li,a,div,dd,dt)[class*="bg-"] { background:transparent !important; border-color:rgba(255,255,255,.55) !important; }
 main :is(header,div:not(.mx-auto):not(.prose)):has(> h1) ~ :not([data-outil]):not([data-outil] ~ *):not(:has([data-outil])):has(~ :is([data-outil], astro-island:has([data-outil])))[class*="bg-"] { background:#0A3161 !important; }
-main :is(header,div:not(.mx-auto):not(.prose)):has(> h1):has(~ :is([data-outil], astro-island:has([data-outil]))) { border-image-outset:4rem 100vmax 8rem; }
+main :is(header,div:not(.mx-auto):not(.prose)):has(> h1):has(~ :is([data-outil], astro-island:has([data-outil]))) { border-image-outset:30rem 100vmax 8rem; }
 /* Le simulateur : carte blanche à bord haut épais de la 2e couleur ; le bandeau descend de 8rem derrière son haut (border-image, sans ombre) */
 main [data-outil] { background:#fff !important; border:0 !important; border-top:6px solid #B31942 !important; border-radius:14px !important; padding:1.1rem !important; box-shadow:none !important; position:relative; margin-top:1.5rem !important; margin-bottom:3.5rem !important; }
 main [data-outil] [data-outil] { border-top:0 !important; box-shadow:none !important; clip-path:none; padding:0 !important; margin:0 !important; }
@@ -179,7 +179,9 @@ footer a { color:#fff !important; text-decoration:underline; text-decoration-col
 main .dg-btn.dg-primaire { background:#B31942 !important; color:#FFFFFF !important; border-color:#B31942 !important; }
 main button.fixed { background:#EBEFF2 !important; color:#0F172A !important; border:0 !important; border-top:4px solid #B31942 !important; border-radius:0 !important; }
 /* Fil d'Ariane posé sur le haut du bandeau : en blanc, sinon « Home » disparaît sur le fond sombre */
-#main-content:has(:is(header,div:not(.mx-auto):not(.prose)) > h1) nav[aria-label] :is(a,span) { color:#fff !important; }
+#main-content:has(:is(header,div:not(.mx-auto),.prose) > h1) nav[aria-label] :is(a,span) { color:#fff !important; }
+/* Pages à propos, méthode, légales (h1 dans .prose) : même bandeau, peint par le seul h1 (pas toute la page .prose) */
+main .prose > h1 { color:#fff !important; background:#0A3161; border-image:linear-gradient(#0A3161 0 0) fill 0 / 0 / 30rem 100vmax 1.25rem; margin-top:0 !important; margin-bottom:2.5rem !important; padding-top:.25rem; }
 /* petit téléphone : marge intérieure de la carte réduite, les libellés des listes ne passent plus sur deux lignes (hauteurs de champs égales) */
 @media (max-width: 400px) { main [data-outil]:not([data-outil] [data-outil]) { padding:.5rem !important; } }
 /* accueil : la grille « Start from your question » et le simulateur tiennent dans le premier écran (check-premier-ecran) */
@@ -187,6 +189,7 @@ main header:has(>h1) + nav[data-profils] { padding-top:0 !important; padding-bot
 main header:has(>h1) + nav[data-profils] ul { gap:.375rem !important; }
 main header:has(>h1) + nav[data-profils] a { min-height:2.25rem !important; }
 main [data-outil]:not([data-outil] [data-outil]) { margin-top:.5rem !important; padding:.5rem !important; }
-/* Pages à fil d Ariane : vrai fond sous le fil blanc (le bandeau en border-image n est pas lu par check-contraste) */
-main:has(header > h1) > div:has(> nav[aria-label]):not(:has(h1)) { background:#0A3161; box-shadow:0 0 0 100vmax #0A3161; clip-path:inset(0 -100vmax); }
+/* Fil d'Ariane DANS le bandeau : le seul peintre pleine largeur est le bloc du h1 (border-image qui remonte sous l'en-tête fixe) ;
+   ce fond sans étalement sert seulement à check-contraste, qui ne lit pas le border-image (un seul conteneur peint, pas de couture) */
+main:has(:is(header,.prose) > h1) > div:has(> nav[aria-label]):not(:has(h1)) { background:#0A3161; }
 /* === fin de la charte du pays === */
