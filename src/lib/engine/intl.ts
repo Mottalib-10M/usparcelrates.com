@@ -3,6 +3,7 @@
  * from the Notice 123 files read on 2026-11-13, and the country price groups of src/data/intl-countries.ts.
  * Weight steps as printed in the sheets: First-Class Package International Service by ounce step up to 64 oz
  * (4 lb); Priority Mail International by the pound; Priority Mail Express International 0.5 lb then by the pound.
+ * From January 17, 2027 each country is read in its 2027 group (c.g27), not today's one.
  * The January 2027 international prices are proposed and carry no fuel surcharge (USPS release, November 12, 2026).
  */
 import I from '../../data/intl.json';
@@ -26,13 +27,13 @@ export function iquote(service: IService, c: Country, oz: number, p: IPeriod = '
   if (service === 'fcpis') {
     if (w > FCPIS_MAX_OZ) return { service, available: false, price: 0, step: '', reason: 'Over 4 lb: First-Class Package International Service stops at 64 ounces.' };
     const k = steps(d.fcpis).find((s) => s >= w - 1e-9)!;
-    const v = d.fcpis[String(k)][c.fcpis - 1];
+    const v = d.fcpis[String(k)][(p === 'jan2027' ? c.g27 : c.fcpis) - 1];
     return v == null ? { service, available: false, price: 0, step: '', reason: 'No price listed for this country.' } : { service, available: true, price: v, step: `up to ${k} oz` };
   }
   const max = service === 'pmi' ? c.pmiMax : c.pmeiMax;
   if (w > max * 16) return { service, available: false, price: 0, step: '', reason: `Over ${max} lb, the limit for ${c.name}.` };
   const t = service === 'pmi' ? d.pmi : d.pmei;
-  const g = service === 'pmi' ? c.pmi : c.pmei;
+  const g = p === 'jan2027' ? c.g27 : service === 'pmi' ? c.pmi : c.pmei; // countries change group on January 17, 2027
   const k = service === 'pmei' && w <= 8 ? 0.5 : Math.max(1, Math.ceil(w / 16 - 1e-9));
   const v = t[String(k)]?.[g - 1];
   return v == null ? { service, available: false, price: 0, step: '', reason: 'No price listed for this weight and country.' } : { service, available: true, price: v, step: k === 0.5 ? 'up to 0.5 lb' : `${k} lb` };

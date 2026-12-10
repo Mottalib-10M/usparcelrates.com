@@ -1,6 +1,6 @@
 /**
- * ZIP Code to zone, from the USPS Domestic Zone Chart (postcalc.usps.com/DomesticZoneChart, effective November 1,
- * 2026, read on 2026-11-13; scripts/data/build-zones.py). One string per origin 3-digit prefix, one character per
+ * ZIP Code to zone, from the USPS Domestic Zone Chart (postcalc.usps.com/DomesticZoneChart; effective date and
+ * reading date in zones-embedded.json, written by scripts/data/build-zones.py). One string per origin 3-digit prefix, one character per
  * destination prefix ('0' = the chart lists no zone). Nothing is computed from distances: a pair the chart does not
  * list has no zone here.
  * Legend of the official chart: "*" = destination within the same NDC (network distribution center) as the origin;

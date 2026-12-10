@@ -70,3 +70,10 @@ describe('no lone dash in a result (editor 2026-11-27)', () => {
     for (const k of TOOL_KINDS) { const o = run(k, { lb: 0, oz: 0, w: 0, from: '', to: '' }); expect(o.value).not.toBe('–'); if (!o.value) expect(o.sub?.length).toBeGreaterThan(10); }
   });
 });
+
+describe('international groups of January 17, 2027 (Federal Register 2026-24269)', () => {
+  it('reads the 2027 price in the 2027 group of the country', () => {
+    const pmi27 = (c: string) => K.iq('pmi', c, 32, 'jan2027');
+    expect([pmi27('India'), pmi27('Philippines'), pmi27('Italy'), pmi27('Spain'), pmi27('Pakistan'), pmi27('United Kingdom')]).toEqual([77.65, 80.5, 80.25, 80.5, 79.2, 82.7]);
+  });
+});

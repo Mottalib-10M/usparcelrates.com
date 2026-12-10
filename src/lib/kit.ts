@@ -37,7 +37,7 @@ export const KIT = {
   media: (oz: number, p: R.Period = 'current') => R.media(p, oz).price, letter: R.letter, largeEnvelope: R.largeEnvelope, postcard: R.postcard,
   additionalOunce: R.additionalOunce, nonmachinable: R.nonmachinable, stampsNeeded: R.stampsNeeded, extras: R.extras, insuranceFee: R.insuranceFee,
   history: R.history, flatBreakEven: R.flatBreakEven, compare: R.compare, dimWeightLb: R.dimWeightLb, lengthGirth: R.lengthGirth, tier: R.tier,
-  zone: zoneOf, zoneR: Zn.zoneBetween, zoneShares: Zn.zoneShares, ZONE_EFFECTIVE: Zn.ZONE_CHART_EFFECTIVE, ORIGINS: Zn.ORIGIN_COUNT, SYMMETRIC: Zn.SYMMETRIC_SHARE,
+  zone: zoneOf, zoneR: Zn.zoneBetween, zoneShares: Zn.zoneShares, ZONE_EFFECTIVE: Zn.ZONE_CHART_EFFECTIVE, ZONE_READ_ON: Zn.ZONE_CHART_READ_ON, ORIGINS: Zn.ORIGIN_COUNT, SYMMETRIC: Zn.SYMMETRIC_SHARE,
   /** International (engine/intl.ts): K.iq('pmi', 'Canada', oz, period) throws when no price exists. */
   iq: (s: IN.IService, country: string, oz: number, p: IN.IPeriod = 'current') => {
     const c = IN.COUNTRIES.find((x) => x.name === country);

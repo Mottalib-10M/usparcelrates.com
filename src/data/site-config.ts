@@ -10,7 +10,8 @@ export const CURRENCY = 'USD';
 export const YEAR = 2027;
 /** Année de création du site — signal d'ancienneté (RECETTE §8.0). */
 export const SITE_FOUNDED = '2026';
-export const LAST_UPDATED = '2026-11-13';
+/** Date du dernier commit qui touche le contenu (scripts/date-maj.mjs, lancé par prebuild ; MASTERFACTORY IV.8.2). */
+export { date as LAST_UPDATED } from './date-maj.json';
 export const AUTHOR_NAME = 'Radif Partners';
 export const AUTHOR_ROLE: Record<string, string> = {"en": "Independent publisher of US parcel price tables built from the Postal Service's Notice 123 price files and its domestic zone chart"};
 export const AUTHOR_DESC: Record<string, string> = {"en": "Radif Partners turns the price files the Postal Service publishes on Postal Explorer into one question answered in one screen: what a package of this weight costs from this ZIP Code to that one, at the counter and online, today and from January 17, 2027. The zone comes from the official domestic zone chart, the prices from Notice 123, the January 2027 figures from the proposed tables filed with the Postal Regulatory Commission on November 12, 2026. We are not the Postal Service, sell no label and ask for no account."};

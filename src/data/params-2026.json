@@ -1,5 +1,5 @@
 {
-  "_lisezmoi": "Registre des sources du site, relues le 2026-11-13 (curl, HTTP 200). Les prix eux-mêmes sont dans rates.json (scripts/data/build-rates.py, fichiers Notice 123 de Postal Explorer) et les zones dans zones.json (scripts/data/build-zones.py, Domestic Zone Chart). Ajouts du 2026-11-14 (WebFetch, accès normal) : imm_price_groups, letter_history, flag_stamp_2026 ; prix internationaux dans intl.json (scripts/data/build-intl.py).",
+  "_lisezmoi": "Registre des sources du site, relues le 2026-11-13 (curl, HTTP 200). Les prix eux-mêmes sont dans rates.json (scripts/data/build-rates.py, fichiers Notice 123 de Postal Explorer) et les zones dans zones.json (scripts/data/build-zones.py, Domestic Zone Chart). Ajouts du 2026-11-14 (WebFetch, accès normal) : imm_price_groups, letter_history, flag_stamp_2026 ; prix internationaux dans intl.json (scripts/data/build-intl.py). Ajout du 2026-12-10 : fr_intl_2027 (groupes de pays au 17 janvier 2027, colonne g27 de intl-countries.ts).",
   "year": 2027,
   "retrieved_at": "2026-11-13",
   "valid_from": "2026-10-04",
@@ -68,7 +68,7 @@
     "zone_chart": {
       "url": "https://postcalc.usps.com/DomesticZoneChart",
       "label": {
-        "en": "USPS Domestic Zone Chart (effective November 1, 2026)"
+        "en": "USPS Domestic Zone Chart (official tool, read again at each data refresh)"
       }
     },
     "services": {
@@ -105,6 +105,12 @@
       "url": "https://pe.usps.com/text/imm/immpg.htm",
       "label": {
         "en": "USPS International Mail Manual: Country Price Groups and Weight Limits (read November 14, 2026)"
+      }
+    },
+    "fr_intl_2027": {
+      "url": "https://www.federalregister.gov/documents/2026/11/30/2026-24269/international-competitive-services-product-and-price-changes",
+      "label": {
+        "en": "Federal Register, November 30, 2026: International Competitive Services Product and Price Changes (country price groups from January 17, 2027)"
       }
     },
     "letter_history": {

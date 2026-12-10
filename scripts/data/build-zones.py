@@ -7,7 +7,9 @@ EffectiveDate "November 1, 2026"). Output: for each origin prefix with a chart, 
 character per destination prefix 000-999: '1'..'9' the zone, '0' no chart for that destination. The '*' (local
 zone) and '+' marks of the chart are kept in a second map of exceptions. Nothing is computed from distances.
 """
-import json, os, re, sys
+import json, os, re, sys, datetime
+
+READ_ON = datetime.date.today().isoformat()
 
 src = sys.argv[1]
 zones, marks, zip5, eff = {}, {}, {}, set()
@@ -63,5 +65,20 @@ for o, row in zones.items():
         if not back: continue
         tot += 1; sym += back[int(o)] == z
 out = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'src', 'data', 'zones.json')
-json.dump({'_readme': 'USPS Domestic Zone Chart by 3-digit origin prefix, one character per destination prefix (000-999); 0 = no chart. Built by scripts/data/build-zones.py from postcalc.usps.com, read on 2026-11-13.', 'effective': sorted(eff), 'read_on': '2026-11-13', 'origins': len(zones), 'symmetric_share': round(sym / tot, 4) if tot else None, 'zones': zones, 'marks': marks, 'zip5': zip5}, open(out, 'w'), separators=(',', ':'))
+json.dump({'_readme': 'USPS Domestic Zone Chart by 3-digit origin prefix, one character per destination prefix (000-999); 0 = no chart. Built by scripts/data/build-zones.py from postcalc.usps.com, read on ' + READ_ON + '.', 'effective': sorted(eff), 'read_on': READ_ON, 'origins': len(zones), 'symmetric_share': round(sym / tot, 4) if tot else None, 'zones': zones, 'marks': marks, 'zip5': zip5}, open(out, 'w'), separators=(',', ':'))
 print('origins', len(zones), 'effective', sorted(eff), 'symmetric', sym, '/', tot, 'bytes', os.path.getsize(out))
+
+# Browser copies of the same data (src/lib/zones.ts): one file per origin in public/zones/, and the rows of the
+# origins already embedded in zones-embedded.json (same list, same order).
+root = os.path.dirname(out)
+row = lambda o: {'z': zones[o], 'm': marks.get(o, {}), 'x': zip5.get(o, [])}
+pub = os.path.join(root, '..', '..', 'public', 'zones')
+for f in os.listdir(pub):
+    if f[:3] not in zones: os.remove(os.path.join(pub, f))
+for o in zones:
+    with open(os.path.join(pub, f'{o}.json'), 'w') as fh: json.dump(row(o), fh, separators=(',', ':'))
+emb_p = os.path.join(root, 'zones-embedded.json')
+emb = json.load(open(emb_p))
+json.dump({'effective': sorted(eff), 'read_on': READ_ON, 'origins': len(zones), 'symmetric_share': round(sym / tot, 4) if tot else None,
+           'rows': {o: row(o) for o in emb['rows'] if o in zones}}, open(emb_p, 'w'), separators=(',', ':'))
+print('public/zones', len(zones), 'embedded', len(emb['rows']))
