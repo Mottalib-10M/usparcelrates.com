@@ -22,6 +22,10 @@ export default definePage({
 <h2>The stamp price and what goes with it</h2>
 <p>Every figure below is read in the First-Class Mail retail sheet of Notice 123. The postage meter price applies to businesses that print postage with a meter; a stamp bought at the counter or online costs the stamp price.</p>
 ${h.table(['Item', 'Price today'], rows, 'First-Class Mail, Notice 123. No change filed for January 17, 2027.', ['l', 'r'])}
+<h2>Stamp prices in 2027: January and later</h2>
+<p>On January 17, 2027, the 1-ounce letter stays at ${K.usd(stJ)}: the ${h.src('release_2027', 'Postal Service release of November 12, 2026')} says no changes are made to the price of stamps, and the January filing covers shipping services. A later 2027 change would come in a separate filing for mailing services, and ${h.src('cfr_3030_122', 'the Commission rules')} require public notice at least 90 days before the new prices take effect. A change in July 2027 would therefore be announced by April 2027 at the latest; none had been announced by the Postal Service on December 17, 2026.</p>
+${h.table(['Recent change', 'Forever stamp, 1 oz letter'], K.STAMP_HISTORY.slice(-4).map((r) => [new Date(r.date + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }), K.usd(r.cents / 100)]).concat([['January 17, 2027', `${K.usd(stJ)}, no change filed`]]), 'Postal Service Historian, Rates for Domestic Letters Since 1863; January 2027 price file (proposed).', ['l', 'r'])}
+<p>The last three changes took effect in July, which is why stamp prices tend to move in summer rather than in January. A Forever stamp bought before a change keeps paying a 1-ounce letter after it.</p>
 <h2>One stamp or more</h2>
 <p>A standard envelope with a few sheets of paper weighs about an ounce and needs one Forever stamp. Heavier letters need more postage, and a Forever stamp is always worth the 1-ounce price, so a 2-ounce letter at ${K.usd(K.letter('current', 2)!)} takes two stamps and overpays a little. The ${h.a('how-many-stamps-do-i-need', 'stamps calculator')} counts them for any weight.</p>
 ${h.mini('book', { t: 'A book of 20 stamps', p: ['fmt', 'n'] })}
@@ -30,5 +34,5 @@ ${h.mini('book', { t: 'A book of 20 stamps', p: ['fmt', 'n'] })}
 `,
   tool: 'stamps',
   related: ['how-many-stamps-do-i-need', 'postcard-stamp-price', 'large-envelope-postage', 'certified-mail-cost'],
-  sources: ['notice123', 'business_prices', 'release_2027', 'services'],
+  sources: ['notice123', 'business_prices', 'release_2027', 'services', 'cfr_3030_122'],
 });

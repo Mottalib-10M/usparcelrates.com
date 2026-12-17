@@ -89,6 +89,12 @@
         "en": "Postal Regulatory Commission filings portal (docket CP2027-1, filed November 12, 2026)"
       }
     },
+    "cfr_3030_122": {
+      "url": "https://www.ecfr.gov/current/title-39/chapter-III/subchapter-A/part-3030/subpart-D/section-3030.122",
+      "label": {
+        "en": "39 CFR 3030.122: public notice of a mailing price change at least 90 days before it takes effect"
+      }
+    },
     "prc": {
       "url": "https://www.prc.gov",
       "label": {
